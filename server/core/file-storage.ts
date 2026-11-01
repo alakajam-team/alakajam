@@ -7,7 +7,6 @@ import * as fs from "fs-extra";
 import * as mime from "mime-types";
 import * as path from "path";
 import { User } from "server/entity/user.entity";
-import * as url from "url";
 import * as configUtils from "./config";
 import constants from "./constants";
 import { createLuxonDate } from "./formats";
@@ -161,8 +160,9 @@ export class FileStorage {
       }
     }
 
-    const finalPath = url.resolve(constants.UPLOADS_WEB_PATH,
-      path.relative(configUtils.uploadsPathAbsolute(), absoluteTargetPath + "." + res.format));
+    const finalPath = constants.UPLOADS_WEB_PATH +
+      path.relative(configUtils.uploadsPathAbsolute(), absoluteTargetPath + "." + res.format)
+        .split(path.sep).join("/");
 
     return {
       ...res,

@@ -1,6 +1,5 @@
 import { BookshelfModel } from "bookshelf";
 import { User } from "server/entity/user.entity";
-import * as url from "url";
 import config from "./config";
 
 const DASHBOARD_PAGES = ["feed", "entries", "posts", "scores", "invite", "settings", "password", "entry-import"];
@@ -39,7 +38,7 @@ export class Links {
 
   public staticUrl(path: string): string {
     const rootUrl = config.STATIC_ROOT_URL || ALTERNATE_STATIC_ROOT_URL;
-    return url.resolve(rootUrl, path);
+    return new URL(path, rootUrl).href;
   }
 
   /**

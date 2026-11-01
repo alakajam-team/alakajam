@@ -222,7 +222,7 @@ export default function base(context: CommonLocals, contents: JSX.Element): JSX.
               {ifTrue(context.devMode, () =>
                 <p>
                   <span class="badge badge-light" data-toggle="tooltip" data-placement="top"
-                    title="Set `NODE_ENV=production` in production for security && performance">Server launched in development mode</span>
+                    title="Set `NODE_ENV=production` in production for security &amp; performance">Server launched in development mode</span>
                 </p>
               )}
             </div>

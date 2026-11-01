@@ -12,7 +12,6 @@ import eventService from "server/event/event.service";
 import themeShortlistService from "server/event/theme/theme-shortlist.service";
 import themeService from "server/event/theme/theme.service";
 import { CustomRequest, CustomResponse } from "server/types";
-import * as url from "url";
 import userService from "../user/user.service";
 
 type Json = Record<string, any>;
@@ -65,7 +64,7 @@ export async function getEventTimeline(req: CustomRequest, res: CustomResponse<C
 
   json = events.map((event) => {
     const eventJson = _getAttributes(event, PUBLIC_ATTRIBUTES_EVENT);
-    eventJson.url = url.resolve(config.ROOT_URL, links.routeUrl(event, "event"));
+    eventJson.url = new URL(links.routeUrl(event, "event"), config.ROOT_URL).href;
     return eventJson;
   });
   _renderJson(req, res, status, json);
@@ -87,7 +86,7 @@ export async function getEvent(req: CustomRequest, res: CustomResponse<CommonLoc
 
   if (event) {
     json = _getAttributes(event, PUBLIC_ATTRIBUTES_EVENT);
-    json.url = url.resolve(config.ROOT_URL, links.routeUrl(event, "event"));
+    json.url = new URL(links.routeUrl(event, "event"), config.ROOT_URL).href;
 
     if (json.countdown_config && json.countdown_config.date) {
       let result = json.title + " " + json.countdown_config.phrase;
@@ -220,7 +219,7 @@ export async function getEntry(req: CustomRequest, res: CustomResponse<CommonLoc
  */
 function _getDetailedEntryJson(entry: BookshelfModel): Json {
   const json = _getAttributes(entry, PUBLIC_ATTRIBUTES_ENTRY);
-  json.url = url.resolve(config.ROOT_URL, links.routeUrl(entry, "entry"));
+  json.url = new URL(links.routeUrl(entry, "entry"), config.ROOT_URL).href;
 
   const entryDetails = entry.related<BookshelfModel>("details");
   Object.assign(json, _getAttributes(entryDetails, PUBLIC_ATTRIBUTES_ENTRY_DETAILS));
@@ -259,7 +258,7 @@ export async function getUser(req: CustomRequest, res: CustomResponse<CommonLoca
 
   if (user) {
     json = _getAttributes(user, PUBLIC_ATTRIBUTES_USER);
-    json.url = url.resolve(config.ROOT_URL, links.routeUrl(user, "user"));
+    json.url = new URL(links.routeUrl(user, "user"), config.ROOT_URL).href;
 
     json.entries = [];
     for (const entry of (await entryService.findUserEntries(user)).models) {
@@ -290,7 +289,7 @@ export async function getUserLatestEntry(req: CustomRequest, res: CustomResponse
     const entry = await entryService.findLatestUserEntry(user);
     if (entry) {
       json.latest_entry = _getDetailedEntryJson(await entryService.findLatestUserEntry(user, DETAILED_ENTRY_OPTIONS));
-      json.latest_entry.url = url.resolve(config.ROOT_URL, links.routeUrl(entry, "entry"));
+      json.latest_entry.url = new URL(links.routeUrl(entry, "entry"), config.ROOT_URL).href;
     }
   } else {
     json = { error: "User not found" };
@@ -324,7 +323,7 @@ export async function getUserSearch(req: CustomRequest, res: CustomResponse<Comm
     json.users = [];
     for (const user of users) {
       const userJson = _getAttributes(user as any, PUBLIC_ATTRIBUTES_USER);
-      userJson.url = url.resolve(config.ROOT_URL, links.routeUrl(user, "user"));
+      userJson.url = new URL(links.routeUrl(user, "user"), config.ROOT_URL).href;
       json.users.push(userJson);
     }
   }
