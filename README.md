@@ -11,7 +11,7 @@ Requirement: NodeJS 22 LTS or newer
 
 Tips:
 
-* If npm fails to install `sqlite3` on Windows, run `npm i -g --production windows-build-tools` and retry. You may need to upgrade NodeJS to a recent version.
+* If npm fails to install `better-sqlite3` on Windows, run `npm i -g --production windows-build-tools` and retry. You may need to upgrade NodeJS to a recent version.
 * For better performance, consider editing `config.js` to set up a PostgreSQL database.
 
 **See [the wiki](https://github.com/alakajam-team/alakajam/wiki) for additional documentation.**

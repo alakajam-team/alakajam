@@ -4,10 +4,10 @@
 
 import { Knex } from "knex";
 
-const isSqlite = (knex: Knex) => knex.client.config.client === "sqlite3";
+const isSqlite = (knex: Knex) => knex.client.dialect === "sqlite3";
 
 exports.up = async (knex: Knex) => {
-  if (knex.client.config.client === "sqlite3") {
+  if (knex.client.dialect === "sqlite3") {
     return;
   }
   await knex.schema.alterTable("event_participation", (table) => {

@@ -201,13 +201,17 @@ function initBookshelf(): DB {
  */
 function createKnexInstance(options: { foreignKeys?: boolean } = {}): Knex {
   let knexConfig = (knexfile as any).development;
-  if (config.DB_TYPE === "sqlite3" && options.foreignKeys !== false) {
-    // SQLite only enforces foreign keys (and their cascades) when asked to, on each connection
+  if (config.DB_TYPE === "sqlite3") {
+    // SQLite enforces foreign keys (and their cascades) per connection, better-sqlite3 enables them by default
+    const foreignKeysPragma = "foreign_keys = " + (options.foreignKeys === false ? "OFF" : "ON");
     knexConfig = {
       ...knexConfig,
       pool: {
         ...knexConfig.pool,
-        afterCreate: (connection, done) => connection.run("PRAGMA foreign_keys = ON", done)
+        afterCreate: (connection, done) => {
+          connection.pragma(foreignKeysPragma);
+          done();
+        }
       }
     };
   }

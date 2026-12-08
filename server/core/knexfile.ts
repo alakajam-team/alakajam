@@ -5,6 +5,7 @@
 import * as path from "path";
 import config from "./config";
 import constants from "./constants";
+import { BetterSqlite3Client } from "./knex-better-sqlite3-client";
 
 let filename;
 if (config.DB_SQLITE_FILENAME) {
@@ -23,7 +24,7 @@ const poolingOptions = {
 
 const knexfile = {
   development: {
-    client: config.DB_TYPE,
+    client: config.DB_TYPE === "sqlite3" ? BetterSqlite3Client : config.DB_TYPE,
     useNullAsDefault: true,
     connection: {
       filename,

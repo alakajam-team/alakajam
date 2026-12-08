@@ -13,6 +13,7 @@ import { createRequire } from "module";
 import * as path from "path";
 import * as configUtils from "server/core/config";
 import constants from "server/core/constants";
+import { BetterSqlite3Client } from "server/core/knex-better-sqlite3-client";
 import { afterAll, beforeAll, describe, it } from "vitest";
 
 const MIGRATIONS_PATH = path.resolve(constants.ROOT_PATH, "server/migrations");
@@ -207,7 +208,17 @@ function createScratchDatabase(fileName: string): Knex {
     fs.unlinkSync(filename);
   }
   // Like db.upgradeDatabase(), the connection does not enforce foreign keys
-  return createKnex({ client: "sqlite3", useNullAsDefault: true, connection: { filename } });
+  return createKnex({
+    client: BetterSqlite3Client as unknown as typeof Knex.Client,
+    useNullAsDefault: true,
+    connection: { filename },
+    pool: {
+      afterCreate: (connection, done) => {
+        connection.pragma("foreign_keys = OFF");
+        done();
+      }
+    }
+  });
 }
 
 /**

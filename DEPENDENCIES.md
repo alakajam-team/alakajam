@@ -21,7 +21,12 @@ Knex is on 3.x. Things to know when touching it:
 * Migration 0047 parses SQLite's `CREATE TABLE` statements, whose formatting depends on the Knex version that rebuilt the table.
 
 `connect-session-knex` receives our Knex instance and bundles its own Knex copy for its internals.  
-`sqlite3` 6 is not blocked by Knex 3 anymore (no version constraint), but has not been tried.
+
+SQLite is accessed through `better-sqlite3`, by both Knex and TypeORM (`DB_TYPE` stays `sqlite3` in the config). Things to know:
+* Knex uses our `BetterSqlite3Client` (`server/core/knex-better-sqlite3-client.ts`): better-sqlite3 binds every JavaScript number as a float, so integers written to text columns would be stored as `"10.0"` instead of `"10"`. The client binds integers as BigInt, like the old `sqlite3` driver did. TypeORM's driver has no such hook.
+* better-sqlite3 enables foreign keys by default: connections that must not enforce them (migrations) turn them off explicitly.
+* Queries run synchronously, so a query fired without `await` inside a transaction can now run after the commit.
+* Bookshelf's integration suite passes on the fork with Knex 3.3 and `BetterSqlite3Client` (734 SQLite tests, as with `sqlite3`). With Knex's own `better-sqlite3` client, 4 fail, because of the float binding above.
 
 * Bootstrap
   * General https://getbootstrap.com/docs/4.1/getting-started/introduction/
@@ -42,7 +47,7 @@ See `server/entity/BOOKSHELF_MIGRATION.md`.
 ## Non-obvious dependencies
 
 * `vite`, `@rollup/plugin-inject`, `sass`, `typescript`, `ts-node`, `copy`, `@types/*` and the client-side libraries bundled by Vite or copied by Sass: build-time only, so they live in `devDependencies`. `deployment/upgrade.sh` installs them to build, then runs `npm prune --omit=dev`.
-* `sqlite3` and `pg`: database drivers picked at runtime through `DB_TYPE`, both stay in `dependencies`.
+* `better-sqlite3` and `pg`: database drivers picked at runtime through `DB_TYPE`, both stay in `dependencies`.
 * `@babel/plugin-proposal-optional-chaining`: used at runtime by jsx-pistols to compile the server templates (`server/core/middleware.ts`).
 * `chokidar`: file watching for the Sass build (`server/scripts/sass.ts`) and the dev live reload (`server/core/live-reload.ts`), imported by server code so it is a runtime dependency.
 * `@swc-node/register`, `@swc/core`, `nodemon`, `tsconfig-paths`: dev server (`npm start`, see `nodemon.json`).

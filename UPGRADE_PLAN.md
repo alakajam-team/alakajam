@@ -14,7 +14,7 @@ Read `DEPENDENCIES.md` first for the hard constraints.
 ## Verification protocol (every batch)
 
 ```bash
-npm ci --ignore-scripts && npm rebuild sqlite3 sharp   # native modules need an explicit rebuild
+npm ci --ignore-scripts && npm rebuild better-sqlite3 sharp   # native modules need an explicit rebuild
 npx tsc --noEmit -p tsconfig.json
 npx eslint server client e2e playwright.config.ts --quiet   # npm run lint uses --fix
 npm run test:unit:ci

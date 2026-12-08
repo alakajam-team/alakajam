@@ -65,7 +65,7 @@ export class DB {
     } else {
       dataSourceOptions = {
         ...baseDataSourceOptions,
-        type: "sqlite",
+        type: "better-sqlite3",
         database: config.DB_SQLITE_FILENAME
       };
     }
