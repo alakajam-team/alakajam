@@ -3,7 +3,7 @@
  * Only files directly inside the temp folder are removed. Failures are logged, never thrown.
  */
 
-import Knex from "knex";
+import { Knex } from "knex";
 import * as configUtils from "server/core/config";
 import { emptyDirectory } from "server/core/fs-utils";
 import log from "server/core/log";

@@ -5,7 +5,7 @@
  * Runs through a short-lived connection to the "postgres" maintenance database.
  */
 
-import * as Knex from "knex";
+import { Knex } from "knex";
 import config from "./config";
 
 const MAINTENANCE_DATABASE = "postgres";

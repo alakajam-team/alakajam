@@ -7,7 +7,7 @@
 
 import Bookshelf from "bookshelf";
 import * as fs from "fs-extra";
-import * as Knex from "knex";
+import { Knex } from "knex";
 import config from "./config";
 import * as dbPostgresql from "./db-postgresql";
 import dbTypeorm from "./db-typeorm";

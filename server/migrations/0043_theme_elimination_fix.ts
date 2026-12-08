@@ -2,7 +2,7 @@
  * Fix missing digit in theme_page_header...
  */
 
-import Knex from "knex";
+import { Knex } from "knex";
 import config from "server/core/config";
 
 exports.up = async (knex: Knex) => {
