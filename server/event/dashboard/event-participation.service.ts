@@ -109,7 +109,7 @@ export class EventParticipationService {
     const epRepository = dbTypeorm.dataSource.getRepository(EventParticipation);
     return epRepository.find({
       where: criteria,
-      relations: ["user", "user.details"],
+      relations: { user: { details: true } },
       order: {
         id: "ASC" // By joining order
       }

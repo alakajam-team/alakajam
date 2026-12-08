@@ -41,7 +41,10 @@ Stays on 4.x (the markup, jQuery plugins and theme packages all target it). Upgr
 * TypeORM
 
 Used at runtime alongside Bookshelf (entities, `server/core/db-typeorm.ts`). Must be kept.  
-On 0.3.x. 1.x drops the `sqlite3` driver for `better-sqlite3`; Knex 3 has a `better-sqlite3` dialect too, but whether Bookshelf works on it is untested.
+On 1.x, with `better-sqlite3` (shared with Knex, see above). Things to know:
+* Find options (`find`, `findOne`, `delete`, `update`...) throw on `null` / `undefined` where values, instead of ignoring the condition (0.3 matched any row). Use `IsNull()`, and check IDs coming from requests. QueryBuilder `.where()` is not affected.
+* Value transformers also apply to the values of `In()` / `Between()`.
+* Non-nullable `@ManyToOne` / owning `@OneToOne` relations are loaded with an INNER JOIN.
 See `server/entity/BOOKSHELF_MIGRATION.md`.
 
 ## Non-obvious dependencies

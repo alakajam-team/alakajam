@@ -58,7 +58,7 @@ export class Entry extends TimestampedEntity {
    * External event title (if not an Alakajam! game, ie. event_id is null)
    */
   @Column({ nullable: true })
-  @Index(ColumnTypes.varchar())
+  @Index()
   public external_event: string;
 
   @Column(ColumnTypes.varchar())

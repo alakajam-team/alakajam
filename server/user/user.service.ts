@@ -28,7 +28,7 @@ export class UserService {
   public async findByName(name: string, options: FindOneOptions<User> = {}): Promise<User> {
     return dbTypeorm.dataSource.getRepository(User).findOne({
       where: { name: ILike(name) },
-      relations: ["details", "marketing"],
+      relations: { details: true, marketing: true },
       ...options
     });
   }

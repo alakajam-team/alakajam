@@ -51,9 +51,9 @@ In Claude Code cloud containers:
 Steps 0.95, 2.5, 3.3 (1.x skipped: it needs the `@vscode/sqlite3` driver, 2.x went back to `sqlite3`). Each passed type-check, unit tests, build, e2e on SQLite and PostgreSQL, and a PostgreSQL smoke boot (fresh migrations, sample data, ~90 pages) identical to the previous version. Only app changes: `Knex` type imports, migration 0047's SQLite DDL patterns, and the node ID read from `insert(..., "id")` rows (`server/core/models.ts`). Details and gotchas in `DEPENDENCIES.md`.
 Not tried on a copy of the production database.
 
-### Next candidates
-- **`sqlite3` 6**: no longer blocked by Knex.
-- **TypeORM 0.3 -> 1.x**: needs `better-sqlite3`. Knex 3 supports it, so it may no longer require removing Bookshelf first: try Bookshelf on Knex's `better-sqlite3` client (fork test suite + e2e) before deciding. See `server/entity/BOOKSHELF_MIGRATION.md`.
+### Done: TypeORM 0.3 -> 1.1, on better-sqlite3
+Two steps: first Knex and TypeORM 0.3 moved from `sqlite3` to `better-sqlite3` (Bookshelf did not have to go first), then TypeORM 1.1 with `reflect-metadata` 0.2. Each passed type-check, unit tests, build and e2e on SQLite and PostgreSQL. The codemod had nothing left to change. Only app changes: `BetterSqlite3Client` and explicit foreign key pragmas (`server/core/db.ts`), object-form `relations`, an `@Index` that was given column options, and a transaction in `teamService.setTeamMembers` that left a query running after its commit. Details and gotchas in `DEPENDENCIES.md`.
+Not tried on a copy of the production database.
 
 ### Not planned / blocked
 - **TypeScript 7**: `typescript-eslint` peers stop at `<6.1` and `typedoc` at 6.0.x. Try 5.9 -> 6.0 when tooling supports it; 7 only once typescript-eslint does.
