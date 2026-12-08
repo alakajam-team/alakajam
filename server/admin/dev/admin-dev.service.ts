@@ -5,7 +5,7 @@ import userService from "../../user/user.service";
 export class AdminDevService {
 
   public async createBackup(): Promise<Alert> {
-    if (await db.getBackupDate()) {
+    if (!await db.getBackupDate()) {
       await db.backup();
       return { type: "success", message: "Backup created." };
     }
