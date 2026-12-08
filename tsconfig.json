@@ -1,6 +1,7 @@
 {
   "compilerOptions": {
-    "outDir": "dist/server",
+    "outDir": "dist",
+    "rootDir": ".",
     "target": "ES2017",
     "module": "commonjs",
     "moduleResolution": "node",
@@ -16,7 +17,8 @@
   },
   "include": [
     "server/**/*.ts",
-    "server/**/*.tsx"
+    "server/**/*.tsx",
+    "shared/**/*.ts"
   ],
   "files": [
     "server/types.d.ts"

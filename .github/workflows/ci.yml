@@ -20,7 +20,7 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Lint (check only)
-        run: npx eslint server/ client/ e2e/ playwright.config.ts
+        run: npx eslint server/ shared/ client/ e2e/ playwright.config.ts
       - run: npm run build
       - run: npm run test:unit:ci
 

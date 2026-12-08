@@ -19,7 +19,7 @@ export default defineConfig({
     }
   },
   test: {
-    include: ["server/**/*.spec.ts"],
+    include: ["server/**/*.spec.ts", "shared/**/*.spec.ts"],
     setupFiles: ["server/scripts/vitest-setup.ts"],
     env: {
       CONFIG_PATH: "server/scripts/test-config.js"
