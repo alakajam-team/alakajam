@@ -12,7 +12,7 @@ What remains is the **query/service layer** and the **compat layer** (`bookshelf
 * Heaviest files: `entry.service.ts`, `highscore.service.ts`, `tournament.service.ts`, `rating.service.ts`, `post.service.ts`.
   Most used models: `Entry`, `Theme`, `Event`, `Post`, `EntryScore`.
 * Safety net: unit specs (only a few touch `models`) + the Playwright e2e suite, which is the real regression net.
-* TypeORM is on 0.2.31. Knex is pinned to 0.17.6 by Bookshelf (see `DEPENDENCIES.md`).
+* TypeORM is on 0.3.x. Knex is on 3.x, through our Bookshelf fork (see `DEPENDENCIES.md`).
 
 ## TypeORM version strategy
 
@@ -23,8 +23,8 @@ What remains is the **query/service layer** and the **compat layer** (`bookshelf
   `findBy` / `exists` / `upsert` and `@VirtualColumn`, which replace many Bookshelf `withRelated` / `innerJoin` queries.
 * Use **only APIs that also exist in 1.x** during that upgrade: a `DataSource` accessor instead of global helpers,
   `findOneBy`, `FindOptionsWhere`, object-form `relations` / `select`.
-* 1.x is blocked until Bookshelf is gone: it drops the `sqlite3` driver (only `better-sqlite3`), and Knex 0.17 has no
-  `better-sqlite3` dialect. Moving TypeORM alone would put two native SQLite drivers on the same file.
+* 1.x drops the `sqlite3` driver (only `better-sqlite3`). Knex 3 has a `better-sqlite3` dialect, so 1.x may not need to wait
+  for Bookshelf to be gone: check Bookshelf on that dialect first. Moving TypeORM alone would put two native SQLite drivers on the same file.
 * 1.x also removes the global helpers (`getRepository`, `getManager`, `getConnection`, `createConnection`), string-form
   `relations` / `select`, `findByIds`, `findOneById`, `Repository.exist()` and `Connection`.
   `npx @typeorm/codemod v1` automates most of it.
@@ -42,7 +42,7 @@ What remains is the **query/service layer** and the **compat layer** (`bookshelf
 | 7 | Entry aggregate: `Entry`, `EntryDetails`, `EntryVote`, `EntryInvite`, entry / team / team-invite / rating / karma services, `entry-manage.controller`. Largest step. | 6–8 d |
 | 8 | Scores: `EntryScore`, `TournamentScore`, `TournamentEntry` (highscore + tournament services). | 4–5 d |
 | 9 | Remove the compat layer: type-aware codemod (ts-morph) `.get("x")` → `.x`, `.related("x")` → `.x`; delete `models.ts`, Bookshelf half of `db.ts`, `bookshelf*` packages, `BookshelfCompatibleEntity`. | 2–3 d |
-| 10 | Upgrade Knex; keep it only for the 52 migrations and `connect-session-knex` (do not port migrations). | 1–2 d |
+| 10 | Keep Knex only for the migrations and `connect-session-knex` (do not port migrations). Knex itself is already on 3.x. | 1 d |
 | 11 | TypeORM 1.x + `better-sqlite3` for TypeORM and Knex, codemod, `reflect-metadata` 0.2. | 1–2 d |
 
 Total: roughly 30–40 working days (estimate from line counts, not measured).
@@ -57,4 +57,3 @@ scores refer to it.
 * `rating.service` and `highscore.service` hold the most SQL-heavy logic: add unit tests before rewriting them.
 * Bookshelf and TypeORM use separate connection pools, so transactions do not span both during the transition.
   Do not mix them within one operation.
-* Check `connect-session-knex` against the newer Knex at step 10.

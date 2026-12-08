@@ -54,3 +54,28 @@ Picture resizing relies on the optional `sharp` dependency. If it fails to insta
 ```bash
 npx vitest run user.service
 ```
+
+#### ...Use PostgreSQL
+
+Start a local PostgreSQL 16 with Docker (listening on `localhost:5432`, user `postgres`, no password):
+
+```bash
+docker compose up -d
+docker compose exec postgres createdb -U postgres alakajam
+```
+
+Then point `config.js` at it:
+
+```js
+  DB_TYPE: 'postgresql',
+  DB_HOST: 'localhost',
+  DB_USER: 'postgres',
+  DB_PASSWORD: '',
+  DB_NAME: 'alakajam',
+```
+
+#### ...Run the end-to-end tests against PostgreSQL
+
+With the PostgreSQL above running, `npm run test:e2e:pg` (or set `E2E_DB=postgresql` before any e2e command). The `alakajam_e2e` and `alakajam_e2e_backup` databases get dropped and recreated on each launch. Connection settings can be overridden with the `E2E_DB_HOST`, `E2E_DB_USER`, `E2E_DB_PASSWORD` and `E2E_DB_NAME` environment variables.
+
+Stop any running end-to-end server first: Playwright reuses whichever is already running, whatever its database.

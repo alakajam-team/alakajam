@@ -21,6 +21,10 @@ export class DB {
     return this.dataSourceInstance;
   }
 
+  public get isConnected(): boolean {
+    return this.dataSourceInstance?.isInitialized ?? false;
+  }
+
   public async closeAnyConnection(): Promise<void> {
     if (this.dataSourceInstance?.isInitialized) {
       await this.dataSourceInstance.destroy();

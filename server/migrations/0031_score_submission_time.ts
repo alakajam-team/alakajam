@@ -2,7 +2,7 @@
  * Distinguishes score submission time from other timestamps
  */
 
-import * as Knex from "knex";
+import { Knex } from "knex";
 import config from "server/core/config";
 
 exports.up = async (knex: Knex) => {

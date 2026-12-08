@@ -14,6 +14,7 @@ Build the website first with `npm run build`, then:
 * `npm run test:e2e` runs all tests. The end-to-end server (using a special database) is started automatically, or reused if already running.
 * `npm run test:e2e:ui` opens the Playwright UI, letting you run the desired spec
 * `npm run test:e2e -- entry.spec.ts` runs a single spec
+* `npm run test:e2e:pg` runs all tests against PostgreSQL instead of SQLite (see the main README)
 
 To launch the end-to-end server by hand, run `npm run start:e2e`.
 The e2e website can then be reached directly at http://localhost:8001.

@@ -7,8 +7,10 @@
 
 import Bookshelf from "bookshelf";
 import * as fs from "fs-extra";
-import * as Knex from "knex";
+import { Knex } from "knex";
 import config from "./config";
+import * as dbPostgresql from "./db-postgresql";
+import dbTypeorm from "./db-typeorm";
 import * as knexfile from "./knexfile";
 import log from "./log";
 
@@ -28,6 +30,7 @@ export type DB = Bookshelf & {
 export default initBookshelf();
 
 const BACKUP_PATH = config.DB_SQLITE_FILENAME ? config.DB_SQLITE_FILENAME + ".backup" : undefined;
+const BACKUP_DATABASE_NAME = config.DB_NAME + "_backup";
 
 function initBookshelf(): DB {
   let knex = createKnexInstance();
@@ -102,12 +105,21 @@ function initBookshelf(): DB {
   };
 
   bookshelf.backup = async () => {
+    if (_isPostgreSQL()) {
+      await _whileDisconnected(() => dbPostgresql.recreateDatabase(BACKUP_DATABASE_NAME,
+        { template: config.DB_NAME, comment: new Date().toISOString() }));
+      return;
+    }
     _assertSQLite();
     await fs.copyFile(config.DB_SQLITE_FILENAME, BACKUP_PATH);
   };
 
   bookshelf.getBackupDate = async (): Promise<Date|false> => {
     try {
+      if (_isPostgreSQL()) {
+        const comment = await dbPostgresql.findDatabaseComment(BACKUP_DATABASE_NAME);
+        return comment ? new Date(comment) : false;
+      }
       _assertSQLite();
       if (await fs.existsSync(BACKUP_PATH)) {
         const stat = await fs.stat(BACKUP_PATH);
@@ -121,6 +133,12 @@ function initBookshelf(): DB {
   };
 
   bookshelf.restore = async (sessionStore?: any) => {
+    if (_isPostgreSQL()) {
+      await _whileDisconnected(() => dbPostgresql.recreateDatabase(config.DB_NAME, { template: BACKUP_DATABASE_NAME }),
+        sessionStore);
+      await bookshelf.upgradeDatabase({ silent: true });
+      return;
+    }
     _assertSQLite();
     await knex.destroy();
     await fs.copyFile(BACKUP_PATH, config.DB_SQLITE_FILENAME);
@@ -131,15 +149,46 @@ function initBookshelf(): DB {
   };
 
   bookshelf.deleteBackup = async () => {
+    if (_isPostgreSQL()) {
+      await dbPostgresql.dropDatabase(BACKUP_DATABASE_NAME);
+      return;
+    }
     _assertSQLite();
     if (await fs.pathExists(BACKUP_PATH)) {
       await fs.unlink(BACKUP_PATH);
     }
   };
 
+  /**
+   * PostgreSQL can only copy, drop or replace a database while nobody is connected to it.
+   * Closes all the connection pools (Knex, TypeORM) during the operation, then reconnects them.
+   */
+  async function _whileDisconnected(operation: () => Promise<void>, sessionStore?: any) {
+    const typeormWasConnected = dbTypeorm.isConnected;
+    if (knex) {
+      await knex.destroy();
+    }
+    await dbTypeorm.closeAnyConnection();
+    try {
+      await operation();
+    } finally {
+      bookshelf.knex = knex = createKnexInstance() as any;
+      if (sessionStore) {
+        sessionStore.knex = knex;
+      }
+      if (typeormWasConnected) {
+        await dbTypeorm.connect();
+      }
+    }
+  }
+
+  function _isPostgreSQL() {
+    return config.DB_TYPE === "postgresql";
+  }
+
   function _assertSQLite() {
     if (config.DB_TYPE !== "sqlite3") {
-      throw new Error("Interactive backups are only supported for SQLite");
+      throw new Error("Interactive backups are only supported for SQLite and PostgreSQL");
     }
   }
 

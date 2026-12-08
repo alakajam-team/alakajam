@@ -4,7 +4,7 @@ Read `DEPENDENCIES.md` first for the hard constraints.
 
 ## Ground rules
 
-- **Out of scope / must keep:** Bootstrap stays on 4.x (so jQuery stays on 3.x), TypeORM stays (upgrade only), Bookshelf runs on our patched fork (issue #478), which caps Knex at 0.21.x; Knex 1+ stays blocked.
+- **Out of scope / must keep:** Bootstrap stays on 4.x (so jQuery stays on 3.x), TypeORM stays (upgrade only), Bookshelf runs on our patched fork (issue #478, see `DEPENDENCIES.md`).
 - **One batch = one commit**, pushed to the working branch, never mixed with refactors or feature removals.
 - **Tests first for risky batches:** write characterization tests against the *current* version, confirm they pass, then upgrade (this is how luxon was done: `server/core/formats.spec.ts`).
 - Prefer removing a dependency over adapting to a new API when Node covers it (done for `mkdirp`, `find-up`).
@@ -22,10 +22,17 @@ npm run build
 # boot the compiled server: needs NODE_ENV=production (views are compiled .js), expect HTTP 200 on /
 NODE_ENV=production node dist/server/index.js
 # dev/source boot: node -r @swc-node/register -r tsconfig-paths/register server/index.ts
-npm run test:e2e   # not yet run on this branch: run it before merging, at least once
+npm run test:e2e      # SQLite
+npm run test:e2e:pg   # PostgreSQL (see README.md, `docker compose up -d` starts one)
 ```
 
+Database-related batches must pass e2e on both SQLite and PostgreSQL: unit tests only use SQLite.
+
 Do not use `pkill -f` with a pattern that appears in your own command line (it kills the shell).
+
+In Claude Code cloud containers:
+* The preinstalled Chromium may not match the project's Playwright. Do not run `playwright install`: use an untracked config in `e2e/tmp/` that spreads `playwright.config.ts` and sets `launchOptions: { executablePath: "/opt/pw-browsers/chromium" }`.
+* PostgreSQL 16 binaries are in `/usr/lib/postgresql/16/bin`. Create the cluster as the `postgres` user under `/var/lib/postgresql/`, not in the scratchpad (its permissions get reset, which crashes the server).
 
 ## Remaining batches, lowest risk first
 
@@ -40,9 +47,15 @@ Do not use `pkill -f` with a pattern that appears in your own command line (it k
 ### Batch 5 - rendering core
 `preact` 11 + `jsx-pistols` 0.6 (+ its nested `preact-render-to-string`). All server templates are TSX rendered through jsx-pistols (`server/core/middleware.ts`, babel plugin `@babel/plugin-proposal-optional-chaining`). Highest blast radius in the app: render a representative set of pages before/after and diff the HTML. Check that jsx-pistols 0.6 supports preact 11 before starting; otherwise wait.
 
+### Done: Knex 0.21 -> 3.3
+Steps 0.95, 2.5, 3.3 (1.x skipped: it needs the `@vscode/sqlite3` driver, 2.x went back to `sqlite3`). Each passed type-check, unit tests, build, e2e on SQLite and PostgreSQL, and a PostgreSQL smoke boot (fresh migrations, sample data, ~90 pages) identical to the previous version. Only app changes: `Knex` type imports, migration 0047's SQLite DDL patterns, and the node ID read from `insert(..., "id")` rows (`server/core/models.ts`). Details and gotchas in `DEPENDENCIES.md`.
+Not tried on a copy of the production database.
+
+### Next candidates
+- **`sqlite3` 6**: no longer blocked by Knex.
+- **TypeORM 0.3 -> 1.x**: needs `better-sqlite3`. Knex 3 supports it, so it may no longer require removing Bookshelf first: try Bookshelf on Knex's `better-sqlite3` client (fork test suite + e2e) before deciding. See `server/entity/BOOKSHELF_MIGRATION.md`.
+
 ### Not planned / blocked
-- **Knex 0.21 -> 1+/3, `sqlite3` 6**: blocked by the Bookshelf fork's peer range (`knex <0.22`). Unblocking means widening the fork's range and testing Bookshelf 1.2 against newer Knex, treated as its own project with the migrations suite as the safety net. (Bookshelf 1.x itself and Knex 0.21 are done.)
-- **TypeORM 0.2 -> 1.x**: keep the package, but the upgrade is large (DataSource API, decorators, metadata). Separate project, coordinate with the Knex work since both touch the same database.
 - **TypeScript 7**: `typescript-eslint` peers stop at `<6.1` and `typedoc` at 6.0.x. Try 5.9 -> 6.0 when tooling supports it; 7 only once typescript-eslint does.
 - **Bootstrap 5 / jQuery 4**: out of scope by decision.
 - **`@types/node`**: stay on 22 to match the runtime. Bump together with the Node version.

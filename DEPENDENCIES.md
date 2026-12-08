@@ -10,36 +10,24 @@
 * Bookshelf / Knex
 
 Upstream Bookshelf 1.x has a blocking bug for us: https://github.com/alakajam-team/alakajam/issues/478  
-We run a patched fork instead: `github:mkalam-alami/bookshelf#v1.2.0-alakajam.1` (Bookshelf 1.2.0 + the fix). `bookshelf-cascade-delete` is overridden to use it (see `overrides` in `package.json`).  
-The fork keeps upstream's peer range `knex >=0.15 <0.22`, so **Knex is now capped at 0.21.x** (was 0.17 before the fork). Moving past it needs the fork to widen that range (or upstream Bookshelf to move, which is unlikely).  
+We run a patched fork instead: https://github.com/mkalam-alami/bookshelf (Bookshelf 1.2.0 + the fix, version `1.2.0-alakajam.2`). `bookshelf-cascade-delete` is overridden to use it (see `overrides` in `package.json`).  
+Upstream Bookshelf is unmaintained and declares `knex <0.22`. The fork widens it to `knex <4`, after running Bookshelf's own integration suite on SQLite and PostgreSQL with Knex 0.21, 0.95, 2.5 and 3.3 (all 1058 tests pass, MySQL not tested). npm cannot override a peer range: with a too narrow one, `npm install` only warns but `npm ci` fails.  
+`package.json` references the fork by commit hash; it can be switched to the `v1.2.0-alakajam.2` tag once that tag is pushed.  
+To try a future Knex major, run the fork's test suite against it first, then widen the range in a new fork version.
 
-```
-Package                                  Current   Wanted   Latest  Location
-@types/bookshelf                          1.2.9    1.2.9    1.2.9   alakajam
-knex                                      0.21.21  0.21.21  3.x     alakajam   (capped by the fork's peer range)
-```
+Knex is on 3.x. Things to know when touching it:
+* `@types/bookshelf` bundles its own Knex 0.21 typings. Code receiving `db.knex` or a Bookshelf transaction should be typed from Bookshelf (`typeof db.knex`, `SyncOptions`), not with `Knex` from `knex`.
+* Since Knex 1.0, `insert(..., "id")` / `returning("id")` resolve to rows (`[{ id }]`) on both PostgreSQL and SQLite, not to bare IDs.
+* Migration 0047 parses SQLite's `CREATE TABLE` statements, whose formatting depends on the Knex version that rebuilt the table.
 
-`sqlite3` stays on 5.x (5.1.7 is the last 5.x; Knex 0.21 only declares `sqlite3 ^5`). `sqlite3` 6 requires a much newer Knex, so it remains blocked.  
-`connect-session-knex` is not constrained by the pin: it receives our Knex instance and bundles its own Knex copy for its internals.
+`connect-session-knex` receives our Knex instance and bundles its own Knex copy for its internals.  
+`sqlite3` 6 is not blocked by Knex 3 anymore (no version constraint), but has not been tried.
 
 * Bootstrap
   * General https://getbootstrap.com/docs/4.1/getting-started/introduction/
   * CSS utilities https://getbootstrap.com/docs/4.1/utilities/flex/
 
 ## Blocked NPM versions
-
-* Bookshelf
-
-1.X has a blocking bug for us: https://github.com/alakajam-team/alakajam/issues/478  
-Also forces Knex to a compatible version.  
-Easiest resolution would be to contribute the fix to Bookshelf ourselves.  
-
-```
-Package                                  Current   Wanted   Latest  Location
-@types/bookshelf                          0.13.3   0.13.3    1.1.1  alakajam
-bookshelf                                 0.15.2   0.15.2    1.2.0  alakajam
-knex                                      0.17.6   0.17.6  0.21.12  alakajam
-```
 
 * Bootstrap
 
@@ -48,7 +36,7 @@ Stays on 4.x (the markup, jQuery plugins and theme packages all target it). Upgr
 * TypeORM
 
 Used at runtime alongside Bookshelf (entities, `server/core/db-typeorm.ts`). Must be kept.  
-Plan: go to 0.3.31 first, and to 1.x only once Bookshelf is gone (1.x drops the `sqlite3` driver, which Knex 0.17 needs).
+On 0.3.x. 1.x drops the `sqlite3` driver for `better-sqlite3`; Knex 3 has a `better-sqlite3` dialect too, but whether Bookshelf works on it is untested.
 See `server/entity/BOOKSHELF_MIGRATION.md`.
 
 ## Non-obvious dependencies

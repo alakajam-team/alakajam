@@ -2,7 +2,7 @@
  * Add support for joining events as streamers
  */
 
-import * as Knex from "knex";
+import { Knex } from "knex";
 
 exports.up = async (knex: Knex) => {
   await knex.schema.table("event_details", (table) => {

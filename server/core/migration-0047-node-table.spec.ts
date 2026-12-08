@@ -8,7 +8,7 @@
 import { expect } from "chai";
 import { mkdirpSync } from "fs-extra";
 import * as fs from "fs";
-import Knex from "knex";
+import { knex as createKnex, Knex } from "knex";
 import { createRequire } from "module";
 import * as path from "path";
 import * as configUtils from "server/core/config";
@@ -102,9 +102,9 @@ describe("Migration 0047_node_table (SQLite)", { timeout: 20000 }, () => {
       expect(indexesAfter).to.deep.equal({
         post: [...indexesBefore.post, "post_legacy_id_unique"].sort(),
         entry: indexesBefore.entry,
-        comment: ["comment_node_id_index"],
-        like: ["like_node_id_index"],
-        user_role: ["user_role_node_id_index"]
+        comment: withNodeIdIndexOnly(indexesBefore.comment, "comment"),
+        like: withNodeIdIndexOnly(indexesBefore.like, "like"),
+        user_role: withNodeIdIndexOnly(indexesBefore.user_role, "user_role")
       });
     });
 
@@ -207,7 +207,7 @@ function createScratchDatabase(fileName: string): Knex {
     fs.unlinkSync(filename);
   }
   // Like db.upgradeDatabase(), the connection does not enforce foreign keys
-  return (Knex as any)({ client: "sqlite3", useNullAsDefault: true, connection: { filename } });
+  return createKnex({ client: "sqlite3", useNullAsDefault: true, connection: { filename } });
 }
 
 /**
@@ -328,4 +328,8 @@ async function listIndexes(knex: Knex, tableNames: string[]): Promise<Record<str
     indexes[tableName] = rows.map((row) => row.name).sort();
   }
   return indexes;
+}
+
+function withNodeIdIndexOnly(indexes: string[], tableName: string): string[] {
+  return [...indexes.filter((name) => name !== `${tableName}_node_id_node_type_index`), `${tableName}_node_id_index`].sort();
 }
