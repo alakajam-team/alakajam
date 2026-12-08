@@ -45,7 +45,7 @@
     "@babel/plugin-proposal-optional-chaining": "^7.13.8",
     "@twurple/api": "^8.2.0",
     "@twurple/auth": "^8.2.0",
-    "bookshelf": "github:mkalam-alami/bookshelf#v1.2.0-alakajam.1",
+    "bookshelf": "github:mkalam-alami/bookshelf#5e5040843de4bf7f29c04b7d67a566857de0789d",
     "bookshelf-cascade-delete": "^2.0.1",
     "bootstrap": "^4.6.0",
     "cheerio": "^1.0.0-rc.5",
