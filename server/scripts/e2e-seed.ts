@@ -9,6 +9,7 @@ import * as fs from "fs-extra";
 import * as path from "path";
 import config, * as configUtils from "../core/config";
 import db from "../core/db";
+import * as dbPostgresql from "../core/db-postgresql";
 import { insertInitialData } from "../core/db-init";
 import dbTypeorm from "../core/db-typeorm";
 import log from "../core/log";
@@ -25,16 +26,20 @@ seed()
 async function seed() {
   const startDate = Date.now();
   await fs.emptyDir(configUtils.dataPathAbsolute());
-  await fs.mkdirp(path.dirname(path.resolve(config.DB_SQLITE_FILENAME)));
-
-  await dbTypeorm.connect();
-  await disableDiskSyncs();
+  if (config.DB_TYPE === "postgresql") {
+    await createEmptyPostgreSQLDatabase();
+    await dbTypeorm.connect();
+  } else {
+    await fs.mkdirp(path.dirname(path.resolve(config.DB_SQLITE_FILENAME)));
+    await dbTypeorm.connect();
+    await disableDiskSyncs();
+  }
   await db.upgradeDatabase({ silent: true });
   await insertInitialData(false);
   await seedE2EData();
   await createSessionStore().ready; // Creates the sessions table, so that it survives DB restorations
 
-  // Wait for pending queries before the database file gets copied
+  // Wait for pending queries before the database gets copied
   await dbTypeorm.closeAnyConnection();
   await db.knex.destroy();
   log.info(`End-to-end data seeded in ${((Date.now() - startDate) / 1000).toFixed(1)}s`);
@@ -48,4 +53,9 @@ async function seed() {
 async function disableDiskSyncs() {
   await db.knex.raw("PRAGMA synchronous = OFF");
   await dbTypeorm.dataSource.query("PRAGMA synchronous = OFF");
+}
+
+async function createEmptyPostgreSQLDatabase() {
+  await dbPostgresql.recreateDatabase(config.DB_NAME);
+  await dbPostgresql.setDatabaseOption(config.DB_NAME, "synchronous_commit", "off");
 }

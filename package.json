@@ -21,6 +21,7 @@
     "lint:e2e": "eslint e2e/ playwright.config.ts --fix",
     "test": "vitest",
     "test:e2e": "npm run build:css && npm run build:client && playwright test",
+    "test:e2e:pg": "E2E_DB=postgresql npm run test:e2e",
     "test:e2e:ui": "playwright test --ui",
     "test:ci": "npm run test:unit:ci && npm run test:e2e",
     "test:unit:ci": "vitest run",
