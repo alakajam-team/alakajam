@@ -118,12 +118,12 @@ export class TeamService {
       } else {
         // Remove removed user posts from the entry
         await entry.load("posts", { transacting: transaction });
-        entry.related<BookshelfCollection>("posts").forEach(async (post) => {
-          if (!userIds.includes(post.get("author_user_id"))) {
-            post.set("entry_id", null);
-            await post.save(null, { transacting: transaction });
-          }
-        });
+        const removedMembersPosts = entry.related<BookshelfCollection>("posts")
+          .filter((post) => !userIds.includes(post.get("author_user_id")));
+        for (const post of removedMembersPosts) {
+          post.set("entry_id", null);
+          await post.save(null, { transacting: transaction });
+        }
 
         // Remove users not in team list.
         numRemoved = await transaction("user_role")
