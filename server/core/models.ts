@@ -7,7 +7,6 @@
  */
 
 import { NodeType } from "server/entity/column-types";
-import config from "./config";
 import bookshelf from "./db";
 import forms from "./forms";
 
@@ -22,9 +21,8 @@ function nodeModel(nodeType: NodeType) {
   return {
     initializeNode() {
       this.on("creating", async (model, attrs, options) => {
-        const returning = config.DB_TYPE === "postgresql" ? "id" : undefined; // SQLite returns the ID anyway
-        const [id] = await withTransaction(bookshelf.knex("node").insert({ type: nodeType }, returning), options);
-        model.set(model.idAttribute, id);
+        const [node] = await withTransaction(bookshelf.knex("node").insert({ type: nodeType }, "id"), options);
+        model.set(model.idAttribute, node.id);
       });
       this.on("destroyed", async (model, options) => {
         await withTransaction(bookshelf.knex("node").where("id", model.previous(model.idAttribute)).delete(), options);
