@@ -9,7 +9,7 @@ Every time you need to change the database model, add a new file using the `<inc
  * [[Migration description]]
  */
 
-import * as Knex from "knex";
+import { Knex } from "knex";
 
 exports.up = async (knex: Knex) => {
   // [[Table changes]]

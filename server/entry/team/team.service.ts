@@ -1,5 +1,4 @@
 import { BookshelfCollection, BookshelfModel, EntryBookshelfModel } from "bookshelf";
-import * as Knex from "knex";
 import cache from "server/core/cache";
 import { ilikeOperator } from "server/core/config";
 import db from "server/core/db";
@@ -233,6 +232,6 @@ interface SetTeamMembersResult {
   alreadyEntered: UserEntryData[];
 }
 
-function entryNodeIds(knex: Knex) {
+function entryNodeIds(knex: typeof db.knex) {
   return knex("node").select("id").where("type", "entry");
 }

@@ -2,7 +2,7 @@
  * Allows saving the user's local timezone
  */
 
-import * as Knex from "knex";
+import { Knex } from "knex";
 
 exports.up = async (knex: Knex) => {
   await knex.schema.table("user", (table) => {

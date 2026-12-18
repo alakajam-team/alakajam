@@ -57,7 +57,9 @@ exports.up = async (knex) => {
       });
     }
   } else {
-    const autoIncrementedId = sqlPattern("`id` integer not null primary key autoincrement");
+    const autoIncrementedId = anySqlPattern(
+      "`id` integer not null primary key autoincrement",
+      "`id` integer primary key autoincrement not null");
     const nodeIdColumn = '"id" integer not null primary key references "node"("id") on delete cascade';
     await rebuildSqliteTable(knex, "post",
       (sql) => replaceOnce(sql, autoIncrementedId, nodeIdColumn + ', "legacy_id" integer'),
@@ -218,4 +220,11 @@ function replaceOnce(text: string, search: RegExp, replacement: string): string 
 function sqlPattern(snippet: string): RegExp {
   const escaped = snippet.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/`/g, "[`\"]");
   return new RegExp(escaped, "i");
+}
+
+/**
+ * Accepts any of the snippets: Knex writes the same column definition differently across versions
+ */
+function anySqlPattern(...snippets: string[]): RegExp {
+  return new RegExp(snippets.map((snippet) => sqlPattern(snippet).source).join("|"), "i");
 }

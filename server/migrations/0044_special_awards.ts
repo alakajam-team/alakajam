@@ -2,7 +2,7 @@
  * Support per-event special award titles
  */
 
-import Knex from "knex";
+import { Knex } from "knex";
 
 exports.up = async (knex: Knex) => {
   await knex.schema.table("event_details", (table) => {

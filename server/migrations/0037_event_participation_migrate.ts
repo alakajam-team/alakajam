@@ -2,7 +2,7 @@
  * Migrate entries to event participations
  */
 
-import * as Knex from "knex";
+import { Knex } from "knex";
 
 exports.up = async (knex: Knex) => {
   const allEventRoles = await knex.select("event_id", "user_id")

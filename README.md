@@ -54,3 +54,22 @@ Picture resizing relies on the optional `sharp` dependency. If it fails to insta
 ```bash
 npx vitest run user.service
 ```
+
+#### ...Use PostgreSQL
+
+Start a local PostgreSQL 16 with Docker (listening on `localhost:5432`, user `postgres`, no password):
+
+```bash
+docker compose up -d
+docker compose exec postgres createdb -U postgres alakajam
+```
+
+Then point `config.js` at it:
+
+```js
+  DB_TYPE: 'postgresql',
+  DB_HOST: 'localhost',
+  DB_USER: 'postgres',
+  DB_PASSWORD: '',
+  DB_NAME: 'alakajam',
+```

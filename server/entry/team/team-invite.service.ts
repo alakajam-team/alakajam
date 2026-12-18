@@ -1,6 +1,5 @@
 import Bluebird from "bluebird";
-import { BookshelfCollection, BookshelfModel, FetchAllOptions } from "bookshelf";
-import Knex from "knex";
+import { BookshelfCollection, BookshelfModel, FetchAllOptions, SyncOptions } from "bookshelf";
 import db from "server/core/db";
 import enums from "server/core/enums";
 import * as models from "server/core/models";
@@ -85,7 +84,7 @@ export class TeamInviteService {
     });
   }
 
-  public async deleteInvite(user: User, entry: BookshelfModel, options: { transacting?: Knex.Transaction } = {}): Promise<void> {
+  public async deleteInvite(user: User, entry: BookshelfModel, options: SyncOptions = {}): Promise<void> {
     let query = db.knex("entry_invite");
     if (options.transacting) {
       query = query.transacting(options.transacting);

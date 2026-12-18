@@ -2,7 +2,7 @@
  * Delete event participations along with their event or user
  */
 
-import Knex from "knex";
+import { Knex } from "knex";
 
 const isSqlite = (knex: Knex) => knex.client.config.client === "sqlite3";
 

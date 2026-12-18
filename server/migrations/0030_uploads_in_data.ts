@@ -3,7 +3,7 @@
  */
 
 import * as fs from "fs-extra";
-import * as Knex from "knex";
+import { Knex } from "knex";
 import * as path from "path";
 import config from "server/core/config";
 import constants from "server/core/constants";

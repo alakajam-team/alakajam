@@ -27,7 +27,7 @@ export default function render(context: AdminBaseContext & { backupDate?: Date }
         {ifTrue(config.DB_TYPE === "sqlite3", () =>
           <div>
             <div class="form-group">
-              <input type="submit" name="backup" class="btn btn-danger mr-1" value="Backup database" /> Backup the database (SQLite only)
+              <input type="submit" name="backup" class="btn btn-danger mr-1" value="Backup database" /> Backup the database
             </div>
             {ifSet(context.backupDate, () =>
               <div class="form-group">
