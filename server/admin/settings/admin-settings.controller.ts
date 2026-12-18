@@ -46,6 +46,10 @@ export async function adminSettings(req: CustomRequest, res: CustomResponse<Comm
       if (save) {
         currentEditValue = forms.sanitizeString(req.body.value, { maxLength: 10000 });
         await settings.save(req.body.key, currentEditValue);
+        res.locals.alerts.push({
+          type: "success",
+          message: `Setting "${req.body.key}" has been saved`
+        });
       }
     } else {
       res.errorPage(403, "Tried to edit a non-editable setting");

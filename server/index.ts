@@ -72,7 +72,10 @@ function createApp() {
     }
     await middleware.configure(app);
 
-    app.listen(config.SERVER_PORT, () => {
+    app.listen(config.SERVER_PORT, (error?: Error) => {
+      if (error)
+        throw error; // e.g. port is already in use
+
       const startSeconds = (Date.now() - startDate) / 1000;
       const advertisedUrls = ["http://localhost:" + config.SERVER_PORT];
       if (config.ROOT_URL && config.ROOT_URL !== advertisedUrls[0]) {
