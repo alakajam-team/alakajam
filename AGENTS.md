@@ -41,6 +41,7 @@ alakajam/
 |   |__ fonts/                Font files
 |   |__ images/               Client images
 |
+|__ shared/                    TypeScript code used by both the server and the client (no dependencies)
 |__ static/                    Static assets served directly
 |__ e2e/                       End-to-end tests (Playwright)
 |__ deployment/                Deployment scripts and configuration

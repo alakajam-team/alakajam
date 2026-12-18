@@ -12,8 +12,11 @@ interface SlowDownOptions {
 /**
  * express-slow-down 3 has no more `onLimitReached` callback: log when a client crosses the threshold instead.
  */
-export function initSlowDownMiddleware({ logMessage, ...options }: SlowDownOptions): RequestHandler {
-  const slowDown = expressSlowDown(options);
+export function initSlowDownMiddleware({ logMessage, delayMs, ...options }: SlowDownOptions): RequestHandler {
+  const slowDown = expressSlowDown({
+    ...options,
+    delayMs: (used) => (used - options.delayAfter) * delayMs
+  });
   return (req, res, next) => {
     slowDown(req, res, (error?: unknown) => {
       const slowDownInfo = (req as unknown as AugmentedRequest).slowDown;
